@@ -1,0 +1,140 @@
+/* The Mushin.js design tokens (packages/ui/src/theme.css in mushinjs/mushin), so the market looks like the dashboard. */
+:root {
+  --bg: #F5F6FA;
+  --s1: #FFFFFF;
+  --s2: #EEF0F6;
+  --s3: #E3E6EF;
+  --line: #E1E4EE;
+  --line-strong: #CDD1DE;
+  --fg: #1B1D29;
+  --fg2: #5D6175;
+  --fg3: #8B8FA3;
+  --primary: #4F5BD5;
+  --primary-hover: #6370E0;
+  --primary-fg: #FFFFFF;
+  --primary-soft: rgba(79, 91, 213, 0.1);
+  --focus: rgba(79, 91, 213, 0.35);
+  --ok: #1F9D63;
+  --ok-soft: rgba(31, 157, 99, 0.12);
+  --warn: #C27A06;
+  --warn-soft: rgba(194, 122, 6, 0.12);
+  --bad: #D2344D;
+  --bad-soft: rgba(210, 52, 77, 0.1);
+  --shadow: 0 1px 2px rgba(20, 22, 40, 0.06), 0 4px 16px rgba(20, 22, 40, 0.05);
+  --shadow-pop: 0 4px 10px rgba(20, 22, 40, 0.08), 0 12px 32px rgba(20, 22, 40, 0.12);
+  --radius: 10px;
+  --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  --bg: #0E0F14;
+  --s1: #16171F;
+  --s2: #1F212B;
+  --s3: #282B37;
+  --line: #2A2D3A;
+  --line-strong: #3A3E4F;
+  --fg: #E8E9F0;
+  --fg2: #A0A3B6;
+  --fg3: #6E7287;
+  --primary: #7D8BF5;
+  --primary-hover: #97A3F8;
+  --primary-fg: #FFFFFF;
+  --primary-soft: rgba(125, 139, 245, 0.14);
+  --focus: rgba(125, 139, 245, 0.45);
+  --ok: #3CCB8A;
+  --ok-soft: rgba(60, 203, 138, 0.13);
+  --warn: #F0B04A;
+  --warn-soft: rgba(240, 176, 74, 0.13);
+  --bad: #F06A7E;
+  --bad-soft: rgba(240, 106, 126, 0.13);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-pop: 0 6px 16px rgba(0, 0, 0, 0.35), 0 16px 40px rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 10px;
+  background: var(--s2);
+  color: var(--fg2);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.badge.official { background: var(--primary-soft); color: var(--primary); }
+.badge.trusted { background: var(--ok-soft); color: var(--ok); }
+.badge.curated { background: var(--warn-soft); color: var(--warn); }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--s1);
+  color: var(--fg);
+  font-size: 13.5px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.button.primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-fg);
+}
+
+.button.primary:hover {
+  background: var(--primary-hover);
+  color: var(--primary-fg);
+}

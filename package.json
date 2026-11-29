@@ -1,0 +1,27 @@
+{
+  "name": "mushinjs-market",
+  "private": true,
+  "type": "module",
+  "description": "The Mushin.js plugin market: the site at mushinjs.github.io/market and the index it and the dashboard read",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "index": "node indexer/scripts/build-index.mjs public/index.json",
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "npm test --prefix indexer"
+  },
+  "dependencies": {
+    "markdown-it": "^15.0.2",
+    "vue": "^3.5.44"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
+    "@vitejs/plugin-vue": "^6.0.10",
+    "typescript": "6.0.3",
+    "vite": "^8.3.4",
+    "vue-tsc": "^3.3.13"
+  }
+}
