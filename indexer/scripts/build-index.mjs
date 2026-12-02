@@ -145,6 +145,20 @@ export async function buildIndex(registry = process.env.REGISTRY ?? 'https://reg
     }))
     packages.push(...batch.filter(Boolean))
   }
+  // The search results carry download counts too, but they lag and run high (they differ from npm's own counts by
+  // half or more), so each package's last week comes from the downloads API. A count that cannot be had is left out.
+  const downloadsApi = (process.env.DOWNLOADS_API ?? 'https://api.npmjs.org/downloads/').replace(/\/?$/, '/')
+  for (let i = 0; i < packages.length; i += 8) {
+    await Promise.all(packages.slice(i, i + 8).map(async (entry) => {
+      try {
+        const counts = await getJson(`${downloadsApi}point/last-week/${entry.name}`)
+        entry.downloads = typeof counts?.downloads === 'number' ? counts.downloads : undefined
+      } catch {
+        entry.downloads = undefined
+      }
+      if (entry.downloads === undefined) delete entry.downloads
+    }))
+  }
   packages.sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0) || a.name.localeCompare(b.name))
   return { format: 1, generatedAt: new Date().toISOString(), packages }
 }
