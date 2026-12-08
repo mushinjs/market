@@ -29,8 +29,10 @@ export interface MarketEntry {
   next?: string
   /** Recent versions, newest first, for picking one that runs on this Mushin.js. */
   versions?: MarketVersion[]
-  /** Downloads in the last week. */
+  /** Downloads in the last week. Older indexes only: npm's search reported it, and too high. */
   downloads?: number
+  /** Downloads in the last 30 days, from npmmirror (whole days, UTC), as Koishi's market counts them. */
+  monthlyDownloads?: { count: number; source: 'npmmirror'; from: string; to: string }
   /** When the latest version was published. */
   updatedAt?: string
   license?: string

@@ -116,9 +116,9 @@ const depName = (name: string) => {
           <dt>{{ t('platforms') }}</dt>
           <dd>{{ entry.platforms.join(', ') }}</dd>
         </template>
-        <template v-if="entry.downloads !== undefined">
-          <dt><Icon name="download" /></dt>
-          <dd>{{ t('weekly', { n: compact(entry.downloads, locale) }) }}</dd>
+        <template v-if="entry.monthlyDownloads">
+          <dt>{{ t('monthlyLabel') }}</dt>
+          <dd :title="t('downloadsSource', { from: entry.monthlyDownloads.from, to: entry.monthlyDownloads.to })">{{ compact(entry.monthlyDownloads.count, locale) }} <span class="faint">npmmirror</span></dd>
         </template>
         <template v-if="entry.updatedAt">
           <dt>{{ t('published') }}</dt>

@@ -106,7 +106,6 @@ export function buildEntry(doc, found, lists) {
     version: latestVersion,
     next: next && byVersionDesc(next, latestVersion) < 0 ? next : undefined,
     versions,
-    downloads: found?.downloads?.weekly,
     updatedAt: doc.time?.[latestVersion],
     license: latest.license,
     repository: repoUrl(latest.repository),
@@ -119,6 +118,23 @@ export function buildEntry(doc, found, lists) {
     icon: typeof manifest.icon === 'string' ? manifest.icon : undefined,
     keywords: latest.keywords,
   }).filter(([, value]) => value !== undefined))
+}
+
+/** The `days` whole days before today (UTC), as npm's download APIs name dates. */
+export function lastDays(days, now = new Date()) {
+  const day = (offset) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - offset)).toISOString().slice(0, 10)
+  return { from: day(days), to: day(1) }
+}
+
+/** A package's downloads from npmmirror over a range of days, summed; undefined when the mirror does not say. */
+export async function mirrorDownloads(name, range, api = process.env.MIRROR_DOWNLOADS_API ?? 'https://registry.npmmirror.com/downloads/range/') {
+  try {
+    const result = await getJson(`${api.replace(/\/?$/, '/')}${range.from}:${range.to}/${name}`)
+    if (!Array.isArray(result?.downloads)) return undefined
+    return result.downloads.reduce((sum, day) => sum + (Number(day?.downloads) || 0), 0)
+  } catch {
+    return undefined
+  }
 }
 
 export async function buildIndex(registry = process.env.REGISTRY ?? 'https://registry.npmjs.org/') {
@@ -145,21 +161,17 @@ export async function buildIndex(registry = process.env.REGISTRY ?? 'https://reg
     }))
     packages.push(...batch.filter(Boolean))
   }
-  // The search results carry download counts too, but they lag and run high (they differ from npm's own counts by
-  // half or more), so each package's last week comes from the downloads API. A count that cannot be had is left out.
-  const downloadsApi = (process.env.DOWNLOADS_API ?? 'https://api.npmjs.org/downloads/').replace(/\/?$/, '/')
+  // Downloads in the last 30 days from npmmirror, as Koishi's market counts them: most people install through that
+  // mirror, and its counts leave out the CI runs and mirror syncs that inflate npmjs.org's. A count that cannot be had
+  // is left out, never guessed or taken from another source.
+  const range = lastDays(30)
   for (let i = 0; i < packages.length; i += 8) {
     await Promise.all(packages.slice(i, i + 8).map(async (entry) => {
-      try {
-        const counts = await getJson(`${downloadsApi}point/last-week/${entry.name}`)
-        entry.downloads = typeof counts?.downloads === 'number' ? counts.downloads : undefined
-      } catch {
-        entry.downloads = undefined
-      }
-      if (entry.downloads === undefined) delete entry.downloads
+      const count = await mirrorDownloads(entry.name, range)
+      if (count !== undefined) entry.monthlyDownloads = { count, source: 'npmmirror', from: range.from, to: range.to }
     }))
   }
-  packages.sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0) || a.name.localeCompare(b.name))
+  packages.sort((a, b) => (b.monthlyDownloads?.count ?? -1) - (a.monthlyDownloads?.count ?? -1) || a.name.localeCompare(b.name))
   return { format: 1, generatedAt: new Date().toISOString(), packages }
 }
 

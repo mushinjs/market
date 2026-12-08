@@ -48,7 +48,7 @@ const groups = computed(() => GROUPS.filter((key) => counts.value.get(key)))
 const shown = computed(() => {
   const list = matching.value.filter((entry) => group.value === 'all' || groupOf(entry) === group.value)
   const by: Record<Sort, (a: MarketEntry, b: MarketEntry) => number> = {
-    downloads: (a, b) => (b.downloads ?? 0) - (a.downloads ?? 0),
+    downloads: (a, b) => (b.monthlyDownloads?.count ?? -1) - (a.monthlyDownloads?.count ?? -1),
     updated: (a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''),
     name: (a, b) => nameOf(a).localeCompare(nameOf(b), locale.value),
   }

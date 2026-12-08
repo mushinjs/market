@@ -29,7 +29,7 @@ const name = computed(() => localize(props.entry.displayName) || props.entry.nam
     </div>
     <!-- Room for the counts of a content pack (flows, tests, pages), which come later. -->
     <div class="foot">
-      <span v-if="entry.downloads !== undefined" class="stat" :title="t('weekly', { n: entry.downloads })"><Icon name="download" />{{ compact(entry.downloads, locale) }}</span>
+      <span v-if="entry.monthlyDownloads" class="stat" :title="t('downloadsSource', { from: entry.monthlyDownloads.from, to: entry.monthlyDownloads.to })"><Icon name="download" />{{ compact(entry.monthlyDownloads.count, locale) }}</span>
       <span v-if="entry.updatedAt" class="stat"><Icon name="clock" />{{ relative(entry.updatedAt, locale) }}</span>
       <span class="spacer" />
       <span class="stat mono version" :title="entry.requires?.mushin ? t('needs', { range: entry.requires.mushin }) : undefined">v{{ entry.version }}</span>

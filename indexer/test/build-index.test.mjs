@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildEntry, readmeSummary } from '../scripts/build-index.mjs'
+import { createServer } from 'node:http'
+import { buildEntry, lastDays, mirrorDownloads, readmeSummary } from '../scripts/build-index.mjs'
 
 const lists = { curated: new Set(['mushin-plugin-weather']), blocked: new Set(['mushin-plugin-bad']) }
 
@@ -27,7 +28,6 @@ test('an entry carries the manifest, versions, downloads and publishing facts', 
   ])
   assert.equal(entry.version, '1.1.0')
   assert.equal(entry.next, '1.2.0-next.1')
-  assert.equal(entry.downloads, 120)
   assert.equal(entry.trusted, true)
   assert.equal(entry.curated, true)
   assert.equal(entry.official, false)
@@ -44,4 +44,27 @@ test('blocked, deprecated and manifest-less packages are left out', () => {
 test('a long README is cut at a paragraph', () => {
   const long = `${'a'.repeat(900)}\n\n${'b'.repeat(900)}`
   assert.equal(readmeSummary(long), `${'a'.repeat(900)}\n\n…`)
+})
+
+test('downloads are the last 30 whole days from npmmirror, summed, and nothing when it does not say', async () => {
+  assert.deepEqual(lastDays(30, new Date('2026-12-08T18:30:00Z')), { from: '2026-11-08', to: '2026-12-07' })
+  const asked = []
+  const server = createServer((req, res) => {
+    asked.push(req.url)
+    if (req.url.endsWith('/missing')) {
+      res.statusCode = 404
+      return res.end('{"error":"[NOT_FOUND] missing not found"}')
+    }
+    res.end(JSON.stringify({ downloads: [{ day: '2026-11-13', downloads: 33 }, { day: '2026-11-14', downloads: 16 }] }))
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const api = `http://127.0.0.1:${server.address().port}/downloads/range/`
+  const range = { from: '2026-11-08', to: '2026-12-07' }
+  try {
+    assert.equal(await mirrorDownloads('@mushinjs/plugin-storage', range, api), 49)
+    assert.equal(asked[0], '/downloads/range/2026-11-08:2026-12-07/@mushinjs/plugin-storage')
+    assert.equal(await mirrorDownloads('missing', range, api), undefined)
+  } finally {
+    server.close()
+  }
 })
